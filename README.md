@@ -23,7 +23,7 @@ A lightweight, real-time PowerShell utility that watches Warframe's `EE.log` and
 - **Color-coded terminal output** — highlights `5`-exolizer rooms in green, `4` in yellow, `3` in gray, and total `>= 12` / `11` layouts for quick scanning.
 - **Optional audio alert (`-Beep`)** — plays a two-tone beep when a layout has `>= 11` total exolizers.
 - **Offline log scanning (`-ScanOnce`)** — inspect saved `EE.log` files for debugging or testing.
-- **Diagnostic fallback** — if a future game update adds a new tile, it highlights it in magenta with its `Bridges`, `Csg`, and `Backdrop` fingerprint.
+- **Diagnostic fallback** — if a future game update adds a new tile, it highlights it in magenta with its `Csg` and `Backdrop` fingerprint (plus `Bridges` on pre-Update 45 logs).
 
 ---
 
@@ -55,7 +55,7 @@ powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\cascade_watcher.ps
 
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
-| `-LogPath <path>` | `$env:LOCALAPPDATA\Warframe\EE.log` | Path to the Warframe `EE.log` file to watch or scan. |
+| `-LogPath <path>` | `$env:LOCALAPPDATA\Warframe\EE.log` | Path to the Warframe `EE.log` file (or folder containing `EE.log`) to watch or scan. |
 | `-Beep` | Off | Plays a short two-tone beep whenever a known layout has `>= 11` total exolizers. |
 | `-ScanOnce` | Off | Reads the target log file from start to finish once and exits instead of tailing live. |
 
@@ -80,12 +80,14 @@ Log: C:\Users\YourName\AppData\Local\Warframe\EE.log
 Waiting for Void Cascade mission load (Press Ctrl+C to exit)...
 
 ================================================================
-[18:11:37] VOID CASCADE  |  5 - 3 - 3   (total: 11)
-  Room 1: [5] Shuttle Bay  (Br=402)
-  Room 2: [3] Hall A (3-Exo)  (Br=105)
-  Room 3: [3] Space View Room  (Br=78)
+[18:11:37] VOID CASCADE  |  3 - 3 - 4   (total: 10)
+  Room 1: [3] Hall B (3-Exo)  (Csg=1, DuviriBackdrop)
+  Room 2: [3] Living Quarters  (Csg=7, IntLivingQuartersBackdrop)
+  Room 3: [4] Large Hall (4-Exo)  (Csg=7, DuviriBackdrop)
 ================================================================
 ```
+
+*(On pre-Update 45 logs where per-zone `implicit bridges` are present, the suffix shows `(Br=...)` instead of `(Csg=..., Backdrop)`.)*
 
 ### 2. Enabling Audio Alerts (`-Beep`)
 
@@ -101,14 +103,14 @@ powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\cascade_watcher.ps
 
 ### 4. Unknown Room Diagnostic Output
 
-If an unrecognized tile appears (for example after a game update), the script prints its NavMesh bridge count, CSG zone count, and backdrop name:
+If an unrecognized tile appears (for example after a game update), the script prints its CSG zone count and backdrop name (plus `Bridges` on pre-Update 45 logs):
 
 ```text
 ================================================================
 [18:15:02] VOID CASCADE  |  ? - 4 - 3   (unknown room detected!)
-  Room 1 (L2): [?] UNKNOWN ROOM  <-- Bridges=315, Csg=10, Backdrop=IntCargoBayBackdrop
-  Room 2: [4] Park A (IntPark)  (Br=226)
-  Room 3: [3] Space View Room  (Br=78)
+  Room 1 (L2): [?] UNKNOWN ROOM  <-- Csg=10, Backdrop=IntCargoBayBackdrop
+  Room 2: [4] Park A (IntPark)  (Csg=8, IntParkBackdrop)
+  Room 3: [3] Space View Room  (Csg=4, BackDropSpace)
 ================================================================
 ```
 
@@ -137,4 +139,4 @@ To rename any room to your preferred callout, edit its `Name = "..."` string. *(
 
 ## How It Works & Adding New Tiles
 
-For the technical deep dive into `EE.log` parsing (`ZarimanDirectionalSurvival`, `Layer 2/6/8`, `HighLevelGraph implicit bridges`, `CS_ZONE_SETUP`), the complete 13-tile table, and instructions for identifying and adding new rooms, see **[AGENTS.md](AGENTS.md)**.
+For the technical deep dive into `EE.log` parsing (`ZarimanDirectionalSurvival`, `Layer 2/6/8`, `CS_ZONE_SETUP` `(CsgZones, Backdrop)` matching, `OctahedralMap` tile hints, and legacy `HighLevelGraph implicit bridges`), the complete 13-tile table, and instructions for identifying and adding new rooms, see **[AGENTS.md](AGENTS.md)**.
